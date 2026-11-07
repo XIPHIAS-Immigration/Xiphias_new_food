@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const load = <T>(f: string): T => JSON.parse(readFileSync(join(here, "data", f), "utf8")) as T;
 
 /** Written product copy (Nov 2026): SEO title/description, lead paragraph, sections, FAQs, image alt text. Keyed by slug. */
-type ProductCopy = { name: string; subtitle: string; seoTitle: string; seoDescription: string; description: string; sections: { heading: string; html: string }[]; faqs: { q: string; a: string }[]; alts: string[] };
+type ProductCopy = { name: string; badge?: string; subtitle: string; seoTitle: string; seoDescription: string; description: string; sections: { heading: string; html: string }[]; faqs: { q: string; a: string }[]; alts: string[] };
 const COPY = load<Record<string, ProductCopy>>("product-content.json");
 /** FAQs ride along in bodySections as one entry with a `faq` list; the API splits them back out. */
 const copySections = (c: ProductCopy) => [...c.sections, { heading: "Questions", html: "", faq: c.faqs }];
@@ -92,7 +92,7 @@ async function main() {
     const badge = p.tag && !p.tag.startsWith("-") ? p.tag : null;
     const copy = COPY[p.slug];
     const copyFields = copy
-      ? { name: copy.name, subtitle: copy.subtitle, description: copy.description, bodySections: copySections(copy), seoTitle: copy.seoTitle, seoDescription: copy.seoDescription }
+      ? { name: copy.name, ...(copy.badge ? { badge: copy.badge } : {}), subtitle: copy.subtitle, description: copy.description, bodySections: copySections(copy), seoTitle: copy.seoTitle, seoDescription: copy.seoDescription }
       : {};
     const prod = await prisma.product.upsert({
       where: { slug: p.slug },

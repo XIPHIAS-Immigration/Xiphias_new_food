@@ -69,9 +69,9 @@ export function BuyBox({ product, compact, onAdded, initialSku }: { product: Pro
       )}
       <div ref={rowRef} className="mt-5 flex flex-wrap items-center gap-3">
         <div className="inline-flex h-12 items-center rounded-full border-[1.5px] border-line">
-          <button aria-label="Decrease" onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3.5"><Minus className="h-4 w-4" /></button>
+          <button aria-label="Decrease" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-full w-11 place-items-center rounded-l-full"><Minus className="h-4 w-4" /></button>
           <span className="w-8 text-center font-semibold">{qty}</span>
-          <button aria-label="Increase" onClick={() => setQty((q) => Math.min(v.available || 99, q + 1))} className="px-3.5"><Plus className="h-4 w-4" /></button>
+          <button aria-label="Increase" onClick={() => setQty((q) => Math.min(v.available || 99, q + 1))} className="grid h-full w-11 place-items-center rounded-r-full"><Plus className="h-4 w-4" /></button>
         </div>
         <Button variant="dark" size="lg" disabled={!canBuy || add.isPending} onClick={addToCart} className="order-last basis-full whitespace-nowrap sm:order-none sm:min-w-[180px] sm:flex-1 sm:basis-0">
           <ShoppingCart className="h-4.5 w-4.5" /> {add.isPending ? "Adding…" : v.inStock ? `Add to cart · ${formatMoney(Math.round(v.price.amount * qty * 100) / 100, v.price.currency)}` : "Sold out"}

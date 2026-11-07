@@ -10,7 +10,7 @@ const TAGS = ["black rice", "white tea", "makhana", "masala chai", "ghee", "hone
 export function BlogSidebar({ data, current, total, q }: { data: PostListResponse; current: string; total: number; q: string }) {
   return (
     <aside className="grid content-start gap-8 rounded-card border border-line p-6 lg:sticky lg:top-40">
-      <BlogSearch defaultValue={q} />
+      <div className="hidden lg:block"><BlogSearch defaultValue={q} /></div>
       <div>
         <h4 className="mb-3 border-b border-line pb-2 text-[18px]">Recent articles</h4>
         <div className="grid gap-3">
@@ -36,7 +36,7 @@ export function BlogSidebar({ data, current, total, q }: { data: PostListRespons
         <div className="flex flex-wrap gap-2">{TAGS.map((t) => <Link key={t} href={`/blog?q=${encodeURIComponent(t)}`} className="rounded-full border border-line px-3 py-1 text-[13px] hover:border-ink">{t}</Link>)}</div>
       </div>
       <Link href="/shop" className="grid gap-1 rounded-card bg-leaf-dark p-5 text-white">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-leaf">Shop</span>
+        <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-leaf">Shop</span>
         <b className="font-head text-[22px] font-medium">Sixteen honest foods, delivered worldwide →</b>
       </Link>
     </aside>

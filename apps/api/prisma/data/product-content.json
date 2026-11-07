@@ -228,7 +228,8 @@
     "alts": [
       "Large white makhana fox nuts in a wooden bowl",
       "Xiphias Premium Makhana pouch with fox nuts"
-    ]
+    ],
+    "badge": "Hand-popped"
   },
   "premium-organic-honey": {
     "name": "Raw Indian Honey",
@@ -412,7 +413,8 @@
     "alts": [
       "Whole buckwheat groats in a wooden bowl",
       "Xiphias Buckwheat pouch with groats"
-    ]
+    ],
+    "badge": "Whole groats"
   },
   "premium-12mm-bold-black-pepper": {
     "name": "12mm Bold Black Pepper",
@@ -541,7 +543,8 @@
     "alts": [
       "Whole almonds in a wooden bowl",
       "Xiphias Handpicked Almonds pouch with almonds"
-    ]
+    ],
+    "badge": "Hand-sorted"
   },
   "premium-organic-stevia-tea": {
     "name": "Stevia Leaf Tea",
@@ -584,7 +587,8 @@
     "alts": [
       "Dried stevia leaves in a bowl beside a cup of herbal tea",
       "Xiphias Stevia Tea pouch with dried leaves"
-    ]
+    ],
+    "badge": "Naturally sweet"
   },
   "premium-dried-whole-ginger": {
     "name": "Dried Whole Ginger (Sonth)",

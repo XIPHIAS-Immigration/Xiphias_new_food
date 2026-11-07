@@ -49,8 +49,8 @@ export function ProductCard({ p, index = 0, variantId }: { p: Card; index?: numb
           <Image src={img.main} alt={p.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" className={cn("object-cover transition-all duration-700", img.blend && "mix-blend-multiply", img.hover ? "group-hover:opacity-0" : "group-hover:scale-[1.03]")} />
           {img.hover && <Image src={img.hover} alt="" fill sizes="300px" className="object-cover opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100" />}
         </Link>
-        {p.badge && p.inStock && <span className={cn("absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em]", p.badge.startsWith("-") ? "bg-sale text-white" : "bg-white/90 text-ink ring-1 ring-gold/70")}>{p.badge}</span>}
-        {!p.inStock && <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-white">Sold out</span>}
+        {p.badge && p.inStock && <span className={cn("absolute left-3 top-3 rounded-full px-2.5 py-1 text-[12px] font-semibold tracking-[0.04em]", p.badge.startsWith("-") ? "bg-sale text-white" : "bg-white/90 text-ink ring-1 ring-gold/70")}>{p.badge}</span>}
+        {!p.inStock && <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold tracking-[0.04em] text-white">Sold out</span>}
         <div className="absolute inset-x-0 bottom-3 flex translate-y-3 justify-center gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:justify-end [@media(hover:none)]:px-3 [@media(hover:none)]:opacity-100">
           <button onClick={() => quick(p.slug)} aria-label={`Quick view ${p.name}`} className={cn(action, "[@media(hover:none)]:hidden")}><Eye className="h-4.5 w-4.5" /></button>
           <button
@@ -65,7 +65,7 @@ export function ProductCard({ p, index = 0, variantId }: { p: Card; index?: numb
         </div>
       </div>
       <div className="mt-4 grid gap-1">
-        {p.origin && <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-deep">{p.origin}</span>}
+        {p.origin && <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-deep">{p.origin}</span>}
         {p.reviewCount > 0 && (
           <div className="flex items-center gap-1 text-gold" aria-label={`${p.rating} out of 5`}>
             {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("h-3.5 w-3.5", i < Math.round(p.rating) ? "fill-current" : "")} />)}

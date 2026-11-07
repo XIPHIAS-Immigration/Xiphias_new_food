@@ -40,13 +40,13 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <div className="wrap pb-20">
       <BlogHero total={total} />
       <div className="my-8 flex flex-wrap items-center gap-3.5">
-        <LayoutSwitcher current={layout} />
+        <span className="hidden lg:inline-flex"><LayoutSwitcher current={layout} /></span>
         <BlogSearch defaultValue={q} className="order-3 w-full sm:order-none sm:ml-auto sm:w-auto sm:min-w-[320px]" />
         <span className="text-[14px] text-muted">{data.pagination.total} article{data.pagination.total === 1 ? "" : "s"}{category !== "All" ? ` in ${category}` : ""}{q ? ` for “${q}”` : ""}</span>
       </div>
       {layout === "full" ? grid : (
         <div className={cn("grid gap-10 lg:grid-cols-[300px_1fr]", layout === "right" && "lg:grid-cols-[1fr_300px]")}>
-          {layout === "left" && <BlogSidebar data={data} current={category} total={total} q={q} />}
+          {layout === "left" && <div className="order-last lg:order-none"><BlogSidebar data={data} current={category} total={total} q={q} /></div>}
           {grid}
           {layout === "right" && <BlogSidebar data={data} current={category} total={total} q={q} />}
         </div>
