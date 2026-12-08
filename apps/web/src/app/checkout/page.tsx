@@ -31,6 +31,8 @@ export default function CheckoutPage() {
   if (cart.lines.length === 0 && !create.data) return <div className="wrap py-24 text-center"><h1 className="text-[32px]">Your cart is empty</h1><ButtonLink href="/shop" variant="dark" className="mt-5">Back to the shop</ButtonLink></div>;
 
   const region = regions.data.regions.find((r) => r.code === regions.data!.current)!;
+  // Enquiry mode: no online payment yet — the order is saved as a request and confirmed with the customer on WhatsApp.
+  const enquiry = regions.data.ordersMode === "enquiry";
   // Checkout switched off for this region (Canada for now): a calm notice instead of a form that can only fail.
   if (region.checkoutEnabled === false) {
     return (
@@ -49,7 +51,7 @@ export default function CheckoutPage() {
   const idx = steps.indexOf(current);
 
   const placeOrder = () => create.mutate({ notes: notes || undefined, marketingOptIn: optIn }, {
-    onSuccess: (r) => { if (r.redirectUrl) window.location.href = r.redirectUrl; },
+    onSuccess: (r) => { if (r.mode === "enquiry") window.location.href = `/checkout/thank-you/${r.orderId}`; else if (r.redirectUrl) window.location.href = r.redirectUrl; },
     // e.g. a coupon that stopped applying: the API has the up-to-date totals — show them before the shopper retries.
     onError: () => { void qc.invalidateQueries({ queryKey: keys.cart }); },
   });
@@ -61,7 +63,7 @@ export default function CheckoutPage() {
         {steps.map((s, i) => (
           <li key={s} className={cn("flex items-center gap-2 rounded-full px-3 py-1.5", i === idx ? "bg-ink text-white" : i < idx ? "bg-leaf-soft text-leaf-dark" : "bg-soft text-muted")}>
             {i < idx ? <Check className="h-3.5 w-3.5" /> : <span>{i + 1}</span>}
-            <button disabled={i > idx} onClick={() => setStep(s)} className="capitalize disabled:cursor-default">{s}</button>
+            <button disabled={i > idx} onClick={() => setStep(s)} className="capitalize disabled:cursor-default">{s === "payment" && enquiry ? "confirm" : s}</button>
           </li>
         ))}
       </ol>
@@ -74,27 +76,28 @@ export default function CheckoutPage() {
               <p className="mb-5 text-[14px] text-muted">To {cart.shippingAddress?.line1}, {cart.shippingAddress?.city}, {cart.shippingAddress?.countryCode} · <button onClick={() => setStep("address")} className="underline">change</button></p>
               <ShippingOptions cart={cart} />
               {region.taxMode === "dap" && <Notice tone="warn" className="mt-4">Import duties / VAT, where applicable, are collected by the carrier before delivery.</Notice>}
-              <Button variant="dark" size="lg" className="mt-6" disabled={!cart.shippingOption} onClick={() => setStep("payment")}>Continue to payment</Button>
+              <Button variant="dark" size="lg" className="mt-6" disabled={!cart.shippingOption} onClick={() => setStep("payment")}>{enquiry ? "Continue" : "Continue to payment"}</Button>
             </>
           )}
           {current === "payment" && (
             <>
-              <h2 className="mb-1 text-[24px]">Payment</h2>
-              <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>
+              <h2 className="mb-1 text-[24px]">{enquiry ? "Confirm your order request" : "Payment"}</h2>
+              {enquiry && <p className="mb-5 text-[14.5px] text-foreground/85">No payment now. Send us the request and we confirm availability, the final price and delivery time with you on WhatsApp or by phone within one working day. You pay only once it is confirmed.</p>}
+              {!enquiry && <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>}
               {create.data?.clientSecret ? (
                 <StripePayment clientSecret={create.data.clientSecret} returnUrl={`${window.location.origin}/checkout/thank-you/${create.data.orderId}`} />
               ) : (
                 <div className="grid gap-4">
                   <label className="grid gap-1.5 text-[13.5px] font-semibold">Order notes (optional)<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="rounded-xl border-[1.5px] border-line px-4 py-3 font-normal outline-none focus:border-ink" placeholder="Delivery instructions, gift note…" /></label>
                   <label className="flex items-center gap-2.5 text-[14px]"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="h-4 w-4 accent-ink" /> Email me recipes and offers (unsubscribe any time)</label>
-                  <p className="text-[12.5px] text-muted">By placing the order you accept our <Link href="/policies/terms" className="underline">terms</Link>, <Link href="/policies/returns" className="underline">returns policy</Link> and <Link href="/policies/privacy" className="underline">privacy policy</Link>.</p>
+                  <p className="text-[12.5px] text-muted">By {enquiry ? "sending the request" : "placing the order"} you accept our <Link href="/policies/terms" className="underline">terms</Link>, <Link href="/policies/returns" className="underline">returns policy</Link> and <Link href="/policies/privacy" className="underline">privacy policy</Link>.</p>
                   {cart.messages.map((m, i) => <Notice key={i} tone={m.level === "warn" ? "warn" : "info"}>{m.text}</Notice>)}
                   {createError && (createError.code === "REGION_NOT_OPEN"
                     ? <CheckoutClosedNotice message={createError.message} canada={isCanada([closedDetails?.country, closedDetails?.region])} />
                     : createError.code === "PAYMENTS_NOT_CONFIGURED"
                       ? <Notice tone="warn">{createError.message}</Notice>
                       : <p className="text-[13.5px] text-danger">{createError.message}</p>)}
-                  <Button variant="dark" size="lg" onClick={placeOrder} disabled={create.isPending || !cart.shippingOption}>{create.isPending ? "Preparing payment…" : `Pay ${cart.totals.grandTotal.formatted}`}</Button>
+                  <Button variant="dark" size="lg" onClick={placeOrder} disabled={create.isPending || !cart.shippingOption}>{create.isPending ? (enquiry ? "Sending…" : "Preparing payment…") : enquiry ? `Request order · ${cart.totals.grandTotal.formatted}` : `Pay ${cart.totals.grandTotal.formatted}`}</Button>
                 </div>
               )}
             </>

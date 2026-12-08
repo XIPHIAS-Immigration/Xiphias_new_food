@@ -4,7 +4,9 @@ import { prisma } from "../../shared/prisma.js";
 import { badRequest, conflict, notFound, unavailable } from "../../shared/errors.js";
 import { dec } from "../../shared/money.js";
 import { nextOrderNumber } from "../../shared/ids.js";
-import { env, mockPaymentsAllowed } from "../../config/env.js";
+import { env, enquiryMode, mockPaymentsAllowed } from "../../config/env.js";
+import { enqueue } from "../../shared/outbox.js";
+import { format } from "../../shared/money.js";
 import { clearCookie, COOKIES, readCookie, setCookie } from "../../shared/cookies.js";
 import { currentCart, evaluateCoupon, pricedLines, toDto, unitPriceOf } from "../cart/cart.service.js";
 import { cartRepo } from "../cart/cart.repo.js";
@@ -18,6 +20,26 @@ import { reserveStock } from "./inventory.repo.js";
 const isBuyer = (req: Request | undefined, res: Response | undefined, order: { id: string; customerId: string | null }) =>
   Boolean(req && ((res?.locals.customer && order.customerId === res.locals.customer.id) || hasOrderGrant(req, order.id)));
 
+type OrderForMessage = { number: string; currency: string; grandTotal: unknown; shippingTotal: unknown; shippingAddress: unknown; lines: { productName: string; variantTitle: string; qty: number }[] };
+
+/**
+ * Pre-filled WhatsApp message for an order request (enquiry mode). Plain text, built from the saved order,
+ * so the customer only has to press "send". Nothing secret goes in it: the customer already knows all of it.
+ */
+export function whatsappUrlFor(o: OrderForMessage): string {
+  const a = (o.shippingAddress ?? {}) as Partial<Address>;
+  const items = o.lines.map((l) => `${l.qty} x ${l.productName} (${l.variantTitle})`).join("\n");
+  const total = format(Number(o.grandTotal), o.currency);
+  const text = [
+    `Hi Xiphias Superfoods, I'd like to order. Request ${o.number}:`,
+    items,
+    `Total ${total} including delivery, to be confirmed.`,
+    `Deliver to: ${[a.firstName, a.lastName].filter(Boolean).join(" ")}, ${[a.city, a.postalCode, a.countryCode].filter(Boolean).join(" ")}.`,
+    "Please confirm availability, price and delivery time. Thank you!",
+  ].join("\n");
+  return `https://wa.me/${env.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
 export const checkoutService = {
   async create(req: Request, res: Response, input: { notes?: string; marketingOptIn: boolean }): Promise<CheckoutCreateResponse> {
     const region = res.locals.region;
@@ -27,7 +49,7 @@ export const checkoutService = {
     // Legal / logistics switch (CHECKOUT_CLOSED_*): refuse before asking for anything else.
     await assertCheckoutOpen(region, (cart.shippingAddress as Address | null)?.countryCode);
     // No real gateway keys and the mock gateway is not allowed here (production): never pretend to take a payment.
-    if (!region.paymentsConfigured) throw unavailable("PAYMENTS_NOT_CONFIGURED", `Online payment isn't available for ${region.name} yet. Please try again later or contact us to place your order.`, { region: region.code, gateway: region.gateway });
+    if (!enquiryMode && !region.paymentsConfigured) throw unavailable("PAYMENTS_NOT_CONFIGURED", `Online payment isn't available for ${region.name} yet. Please try again later or contact us to place your order.`, { region: region.code, gateway: region.gateway });
     if (!cart.email || !cart.shippingAddress) throw badRequest("ADDRESS_REQUIRED", "Add your email and shipping address first");
     const view = await toDto(cart, region, shopper);
     if (!view.shippingOption) throw badRequest("SHIPPING_REQUIRED", "Choose a shipping option");
@@ -43,8 +65,9 @@ export const checkoutService = {
       if (disc.amount !== shown.amount) throw conflict("COUPON_NOT_APPLICABLE", `${disc.reason ?? "Your coupon changed"}. Your total has been updated — please review it and try again.`);
       const t = totals(pl, disc.amount, view.totals.shipping.amount, region.taxMode);
       // Oversell guard: reserve atomically; a zero-row update means someone else took the last pack.
+      // An order request is confirmed by hand later, so it does not hold stock.
       for (const l of cart.lines) {
-        if (!l.variant.trackInventory) continue;
+        if (enquiryMode || !l.variant.trackInventory) continue;
         const ok = await reserveStock(tx, l.variantId, l.qty);
         if (!ok) throw conflict("OUT_OF_STOCK", `${l.variant.product.name} (${l.variant.title}) just sold out`);
       }
@@ -65,16 +88,25 @@ export const checkoutService = {
               weightGrams: l.variant.weightGrams, hsCode: l.variant.product.hsCode,
             })),
           },
-          payments: { create: { gateway: region.gateway, amount: dec(t.grandTotal), currency: region.currency, status: "initiated" } },
+          // Enquiry mode: no payment row at all — that is how an order request is recognised later.
+          payments: enquiryMode ? undefined : { create: { gateway: region.gateway, amount: dec(t.grandTotal), currency: region.currency, status: "initiated" } },
         },
-        include: { payments: true },
+        include: { payments: true, lines: true },
       });
       await tx.cart.update({ where: { id: cart.id }, data: { convertedOrderId: created.id } });
+      if (enquiryMode) {
+        await enqueue("email.order_request_ack", { orderId: created.id }, tx);
+        await enqueue("email.admin_order_request", { orderId: created.id }, tx);
+      }
       return { order: created, t };
     });
     clearCookie(res, COOKIES.cart);
     // This browser placed the order: let it (and only it) load the order on the thank-you / mock-pay pages.
     grantOrderAccess(req, res, order.id);
+
+    if (enquiryMode) {
+      return { orderId: order.id, orderNumber: order.number, mode: "enquiry", whatsappUrl: whatsappUrlFor(order), gateway: region.gateway, redirectUrl: null, clientSecret: null, amount: t.grandTotal, currency: region.currency };
+    }
 
     const gw = gatewayFor(region.gateway);
     const pay = await gw.createPayment({
@@ -82,7 +114,7 @@ export const checkoutService = {
       name: `${address.firstName} ${address.lastName}`.trim(), returnUrl: `${env.WEB_ORIGIN}/checkout/thank-you/${order.id}`,
     });
     await prisma.payment.update({ where: { id: order.payments[0]!.id }, data: { gatewayOrderId: pay.gatewayOrderId, status: "pending" } });
-    return { orderId: order.id, orderNumber: order.number, gateway: region.gateway, redirectUrl: pay.redirectUrl, clientSecret: pay.clientSecret, amount: t.grandTotal, currency: region.currency };
+    return { orderId: order.id, orderNumber: order.number, mode: "pay", gateway: region.gateway, redirectUrl: pay.redirectUrl, clientSecret: pay.clientSecret, amount: t.grandTotal, currency: region.currency };
   },
 
   /**
@@ -90,8 +122,12 @@ export const checkoutService = {
    * is enough to poll it; anything personal — the order itself, or getting the cart back after a failure — needs buyer proof.
    */
   async status(orderId: string, req?: Request, res?: Response): Promise<CheckoutStatusResponse> {
-    const order = await prisma.order.findUnique({ where: { id: orderId }, include: { payments: true } });
+    const order = await prisma.order.findUnique({ where: { id: orderId }, include: { payments: true, lines: true } });
     if (!order) throw notFound("Order");
+    // An order request (enquiry mode) has no payment to wait for. The WhatsApp link is only handed to the buyer's browser.
+    if (order.payments.length === 0) {
+      return { orderId, orderNumber: order.number, paymentStatus: order.paymentStatus, orderStatus: order.status, mode: "enquiry", whatsappUrl: isBuyer(req, res, order) ? whatsappUrlFor(order) : null };
+    }
     // Reconcile with the gateway if the webhook is late (> 90 s) and we have an id to ask about.
     const p = order.payments[0];
     if (p && order.paymentStatus !== "paid" && order.paymentStatus !== "failed" && p.gatewayOrderId && Date.now() - order.placedAt.getTime() > 90_000) {
@@ -106,7 +142,7 @@ export const checkoutService = {
       const cartId = await cartRepo.reopenForFailedOrder(orderId);
       if (cartId) setCookie(res, COOKIES.cart, cartId, 30 * 24 * 3600);
     }
-    return { orderId, orderNumber: fresh!.number, paymentStatus: fresh!.paymentStatus, orderStatus: fresh!.status };
+    return { orderId, orderNumber: fresh!.number, paymentStatus: fresh!.paymentStatus, orderStatus: fresh!.status, mode: "pay" };
   },
 
   /**

@@ -7,9 +7,15 @@ export const CheckoutCreateBody = z.object({
   marketingOptIn: z.boolean().default(false),
 });
 
+export const OrdersMode = z.enum(["pay", "enquiry"]);
+export type OrdersMode = z.infer<typeof OrdersMode>;
+
 export const CheckoutCreateResponse = z.object({
   orderId: z.string(),
   orderNumber: z.string(),
+  /** enquiry = saved as an order request, no payment; the shopper sends it to us on WhatsApp (`whatsappUrl`). */
+  mode: OrdersMode.optional().default("pay"),
+  whatsappUrl: z.string().nullable().optional(),
   gateway: Gateway,
   // mock: redirect to the local mock payment page; jiopay: hosted redirect; stripe: client secret
   redirectUrl: z.string().nullable(),
@@ -25,6 +31,8 @@ export const CheckoutStatusResponse = z.object({
   orderNumber: z.string(),
   paymentStatus: PaymentStatus,
   orderStatus: z.string(),
+  mode: OrdersMode.optional().default("pay"),
+  whatsappUrl: z.string().nullable().optional(),
 });
 export type CheckoutStatusResponse = z.infer<typeof CheckoutStatusResponse>;
 

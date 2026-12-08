@@ -18,6 +18,8 @@ const orderWithLines = (id: string) => prisma.order.findUniqueOrThrow({ where: {
 
 const handlers: Record<string, Handler> = {
   "email.order_confirmation": async ({ orderId }) => { const o = await orderWithLines(orderId!); await mailer.send({ to: o.email, ...templates.orderConfirmation(o) }); },
+  "email.order_request_ack": async ({ orderId }) => { const o = await orderWithLines(orderId!); await mailer.send({ to: o.email, ...templates.orderRequestAck(o) }); },
+  "email.admin_order_request": async ({ orderId }) => { const o = await orderWithLines(orderId!); await mailer.send({ to: env.ADMIN_NOTIFY_EMAIL, ...templates.adminOrderRequest(o) }); },
   "email.admin_new_order": async ({ orderId }) => { const o = await orderWithLines(orderId!); await mailer.send({ to: env.ADMIN_NOTIFY_EMAIL, ...templates.adminNewOrder(o) }); },
   "email.payment_failed": async ({ orderId }) => { const o = await prisma.order.findUniqueOrThrow({ where: { id: orderId! } }); await mailer.send({ to: o.email, ...templates.paymentFailed(o) }); },
   "email.payment_review": async ({ orderId, reason }) => { const o = await prisma.order.findUniqueOrThrow({ where: { id: orderId! } }); await mailer.send({ to: env.ADMIN_NOTIFY_EMAIL, ...templates.paymentReview(o, reason ?? "review") }); },

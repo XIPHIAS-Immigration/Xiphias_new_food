@@ -54,6 +54,13 @@ The first build takes 10–20 minutes on the small server. Then open the printed
 - Place a test order: with `ALLOW_MOCK_PAYMENTS=true` (the default in `.env`) checkout shows a fake payment page — no money moves.
 - `docker compose -f docker-compose.prod.yml ps` shows `web`, `api`, `worker`, `caddy` as running.
 
+## 4b. Taking orders without a payment gateway (enquiry mode)
+
+While no payment gateway is connected, set `ORDERS_MODE=enquiry` in `.env`. Checkout then ends with **Request order**
+instead of Pay: the order is saved, the customer is sent to WhatsApp (`WHATSAPP_NUMBER`) with the items, total and
+address pre-filled, and you confirm stock, price and delivery by hand. Nothing is charged. Set `ALLOW_MOCK_PAYMENTS=false`
+at the same time so the fake payment page can never appear. Switch back to `ORDERS_MODE=pay` once Razorpay/Stripe keys are in.
+
 ## 5. Updating the site later
 
 ```bash

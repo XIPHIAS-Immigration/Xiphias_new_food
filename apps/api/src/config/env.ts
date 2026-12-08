@@ -29,6 +29,14 @@ const Env = z.object({
   JIOPAY_BASE_URL: z.string().optional().default(""),
   /** Production only: allow the built-in mock gateway (staging/demo). Never set on the live store. */
   ALLOW_MOCK_PAYMENTS: flag,
+  /**
+   * pay     = normal shop: checkout takes a payment.
+   * enquiry = no online payment yet: checkout saves the order as a request, the customer sends it to us on WhatsApp
+   *           and we confirm price, stock and delivery by hand. Use while no payment gateway is connected.
+   */
+  ORDERS_MODE: z.enum(["pay", "enquiry"]).optional().default("pay"),
+  /** WhatsApp number that receives order requests, digits only with country code (wa.me format). */
+  WHATSAPP_NUMBER: z.string().optional().default("919886950101"),
 
   /** ISO country codes where checkout is closed (prices still display). Set to an empty value to open everything. */
   CHECKOUT_CLOSED_COUNTRIES: z.string().optional().default("CA"),
@@ -52,6 +60,7 @@ const Env = z.object({
 
 export const env = Env.parse(process.env);
 export const isProd = env.NODE_ENV === "production";
+export const enquiryMode = env.ORDERS_MODE === "enquiry";
 
 // SESSION_SECRET signs the guest order-access cookie. A known default in production would let anyone forge it.
 const WEAK_SECRETS = new Set(["dev-secret-change-me", "change-me-to-a-long-random-string"]);

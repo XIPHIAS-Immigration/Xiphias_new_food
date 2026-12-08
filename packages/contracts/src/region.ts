@@ -26,6 +26,10 @@ export const RegionsResponse = z.object({
   regions: z.array(Region),
   current: RegionCode,
   detectedCountry: z.string().length(2).nullable(),
+  /** enquiry = the shop takes order requests (confirmed on WhatsApp) instead of online payment. */
+  ordersMode: z.enum(["pay", "enquiry"]).optional().default("pay"),
+  /** WhatsApp number for order requests, digits only (wa.me format). */
+  whatsapp: z.string().optional(),
 });
 export type RegionsResponse = z.infer<typeof RegionsResponse>;
 

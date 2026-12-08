@@ -25,6 +25,11 @@ const lines = (o: Order & { lines: OrderLine[] }) =>
   <tr><td>Shipping</td><td style="text-align:right">${esc(format(n(o.shippingTotal), o.currency))}</td></tr>
   <tr><td style="padding-top:8px;font-weight:700">Total</td><td style="text-align:right;font-weight:700">${esc(format(n(o.grandTotal), o.currency))}</td></tr></table>`;
 
+const addressText = (a: unknown) => {
+  const x = (a ?? {}) as Record<string, string | undefined>;
+  return [[x.firstName, x.lastName].filter(Boolean).join(" "), x.line1, x.line2, [x.city, x.state, x.postalCode].filter(Boolean).join(" "), x.countryCode].filter(Boolean).join("\n");
+};
+
 const REVIEW_REASONS: Record<string, string> = {
   paid_after_cancel: "A payment arrived for this order AFTER it had been cancelled / had expired. The order was NOT re-opened and its stock is back on sale. Please refund the customer at the payment gateway, or re-create the order by hand if the items are still available.",
   amount_mismatch: "The payment gateway reported an amount or currency that does not match this order. The order was NOT marked as paid. Please check the transaction at the gateway and either refund it or settle the order by hand.",
@@ -38,6 +43,15 @@ export const templates = {
   adminNewOrder: (o: Order & { lines: OrderLine[] }) => ({
     subject: subjectText(`New order ${o.number} · ${format(n(o.grandTotal), o.currency)} · ${o.regionCode}`),
     html: shell(`New order ${esc(o.number)}`, `<p>${esc(o.email)} · ${esc(o.regionCode)} · ${esc((o.shippingMethod as { name?: string } | null)?.name ?? "")}</p>${lines(o)}${o.notes ? `<p><b>Customer note:</b><br>${escMultiline(o.notes)}</p>` : ""}`),
+  }),
+  /** Enquiry mode: the customer asked us to confirm an order; no payment has been taken. */
+  orderRequestAck: (o: Order & { lines: OrderLine[] }) => ({
+    subject: subjectText(`We received your order request ${o.number}`),
+    html: shell(`Thanks, ${esc((o.shippingAddress as { firstName?: string }).firstName ?? "")} — we have your request`, `<p>Request <b>${esc(o.number)}</b> has reached our team in Bengaluru. Nothing has been charged. We will confirm availability, the final price and the delivery time with you on WhatsApp or by phone within one working day.</p>${lines(o)}<p style="margin-top:20px">Questions? WhatsApp or call <b>+91 98869 50101</b>.</p>`),
+  }),
+  adminOrderRequest: (o: Order & { lines: OrderLine[] }) => ({
+    subject: subjectText(`[ORDER REQUEST] ${o.number} · ${format(n(o.grandTotal), o.currency)} · ${o.regionCode} — confirm with the customer`),
+    html: shell(`Order request ${esc(o.number)}`, `<p>No payment taken. Please confirm stock, price and delivery with the customer, then arrange payment.</p><p>${esc(o.email)} · ${esc(o.phone ?? "")} · ${esc(o.regionCode)} · ${esc((o.shippingMethod as { name?: string } | null)?.name ?? "")}</p>${lines(o)}<p><b>Deliver to:</b><br>${escMultiline(addressText(o.shippingAddress))}</p>${o.notes ? `<p><b>Customer note:</b><br>${escMultiline(o.notes)}</p>` : ""}`),
   }),
   paymentFailed: (o: Order) => ({
     subject: subjectText(`Payment for ${o.number} didn't go through`),
