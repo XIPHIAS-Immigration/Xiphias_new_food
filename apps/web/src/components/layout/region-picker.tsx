@@ -34,7 +34,7 @@ export function RegionPicker() {
               </button>
             </li>
           ))}
-          <li className="px-3 pb-1 pt-2 text-[11.5px] text-muted">Prices are fixed per region. India pays via JioPay, everyone else via Stripe.</li>
+          <li className="px-3 pb-1 pt-2 text-[11.5px] text-muted">Prices are fixed per region. India pays via Razorpay, everyone else via Stripe.</li>
         </ul>
       )}
     </div>

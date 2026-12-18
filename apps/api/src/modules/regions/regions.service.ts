@@ -10,7 +10,7 @@ export type RegionCtx = {
   code: RegionCode;
   name: string;
   currency: string;
-  gateway: "jiopay" | "stripe" | "mock";
+  gateway: "jiopay" | "razorpay" | "stripe" | "mock";
   /** false = the region's real gateway has no keys and the mock gateway is not allowed here (production). Checkout answers 503. */
   paymentsConfigured: boolean;
   /** false = checkout switched off for the whole region (CHECKOUT_CLOSED_*). */

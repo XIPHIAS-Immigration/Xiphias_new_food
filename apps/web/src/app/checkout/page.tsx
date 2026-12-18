@@ -7,6 +7,7 @@ import { useCart, useCreateCheckout, useRegions } from "@/lib/api/queries";
 import { AddressForm } from "@/components/checkout/address-form";
 import { ShippingOptions } from "@/components/checkout/shipping-options";
 import { StripePayment } from "@/components/checkout/stripe-payment";
+import { RazorpayPayment } from "@/components/checkout/razorpay-payment";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ErrorState, Notice, Skeleton } from "@/components/ui/feedback";
 import { cn } from "@/lib/utils";
@@ -83,8 +84,10 @@ export default function CheckoutPage() {
             <>
               <h2 className="mb-1 text-[24px]">{enquiry ? "Confirm your order request" : "Payment"}</h2>
               {enquiry && <p className="mb-5 text-[14.5px] text-foreground/85">No payment now. Send us the request and we confirm availability, the final price and delivery time with you on WhatsApp or by phone within one working day. You pay only once it is confirmed.</p>}
-              {!enquiry && <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>}
-              {create.data?.clientSecret ? (
+              {!enquiry && <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "razorpay" ? "UPI, cards, net-banking and wallets via Razorpay" : region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>}
+              {create.data?.razorpay ? (
+                <RazorpayPayment checkout={create.data.razorpay} orderId={create.data.orderId} onPaid={() => { window.location.href = `/checkout/thank-you/${create.data!.orderId}`; }} />
+              ) : create.data?.clientSecret ? (
                 <StripePayment clientSecret={create.data.clientSecret} returnUrl={`${window.location.origin}/checkout/thank-you/${create.data.orderId}`} />
               ) : (
                 <div className="grid gap-4">

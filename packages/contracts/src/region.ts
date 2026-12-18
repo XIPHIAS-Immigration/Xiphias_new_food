@@ -3,7 +3,7 @@ import { z } from "zod";
 export const RegionCode = z.enum(["IN", "EU", "UK", "US", "CA", "ME", "ROW"]);
 export type RegionCode = z.infer<typeof RegionCode>;
 
-export const Gateway = z.enum(["jiopay", "stripe", "mock"]);
+export const Gateway = z.enum(["jiopay", "razorpay", "stripe", "mock"]);
 export type Gateway = z.infer<typeof Gateway>;
 
 export const Region = z.object({

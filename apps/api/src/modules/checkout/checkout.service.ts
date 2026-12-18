@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import type { Address, CheckoutCreateResponse, CheckoutStatusResponse } from "@xsf/contracts";
+import type { Address, CheckoutCreateResponse, CheckoutStatusResponse, RazorpayVerifyBody } from "@xsf/contracts";
 import { prisma } from "../../shared/prisma.js";
 import { badRequest, conflict, notFound, unavailable } from "../../shared/errors.js";
-import { dec } from "../../shared/money.js";
+import { dec, toMinor } from "../../shared/money.js";
 import { nextOrderNumber } from "../../shared/ids.js";
 import { env, enquiryMode, mockPaymentsAllowed } from "../../config/env.js";
 import { enqueue } from "../../shared/outbox.js";
@@ -12,6 +12,7 @@ import { currentCart, evaluateCoupon, pricedLines, toDto, unitPriceOf } from "..
 import { cartRepo } from "../cart/cart.repo.js";
 import { totals } from "../cart/pricing.js";
 import { gatewayFor, paymentsService } from "../payments/payments.service.js";
+import { razorpayApi, razorpayPaidAmount, verifyRazorpayCheckoutSignature } from "../payments/gateways/razorpay.js";
 import { assertCheckoutOpen } from "../regions/regions.service.js";
 import { grantOrderAccess, hasOrderGrant } from "../orders/order-access.js";
 import { reserveStock } from "./inventory.repo.js";
@@ -114,7 +115,34 @@ export const checkoutService = {
       name: `${address.firstName} ${address.lastName}`.trim(), returnUrl: `${env.WEB_ORIGIN}/checkout/thank-you/${order.id}`,
     });
     await prisma.payment.update({ where: { id: order.payments[0]!.id }, data: { gatewayOrderId: pay.gatewayOrderId, status: "pending" } });
-    return { orderId: order.id, orderNumber: order.number, mode: "pay", gateway: region.gateway, redirectUrl: pay.redirectUrl, clientSecret: pay.clientSecret, amount: t.grandTotal, currency: region.currency };
+    // Razorpay: the browser opens the pop-up itself; it needs the public key id and the Razorpay order.
+    const razorpay = region.gateway === "razorpay"
+      ? { keyId: env.RAZORPAY_KEY_ID, orderId: pay.gatewayOrderId, amountMinor: toMinor(t.grandTotal, region.currency), currency: region.currency, name: `${address.firstName} ${address.lastName}`.trim(), email: order.email, contact: order.phone ?? null }
+      : null;
+    return { orderId: order.id, orderNumber: order.number, mode: "pay", gateway: region.gateway, redirectUrl: pay.redirectUrl, clientSecret: pay.clientSecret, razorpay, amount: t.grandTotal, currency: region.currency };
+  },
+
+  /**
+   * The Razorpay pop-up succeeded in the shopper's browser. The browser's word is never enough: the signature is
+   * checked with the key secret AND the payment is re-read from Razorpay (status + amount) before the order is marked
+   * paid. The webhook does the same independently, so this is only the fast path for the thank-you page.
+   */
+  async verifyRazorpay(b: RazorpayVerifyBody, req: Request, res: Response): Promise<CheckoutStatusResponse> {
+    const order = await prisma.order.findUnique({ where: { id: b.orderId }, include: { payments: { orderBy: { createdAt: "asc" } } } });
+    if (!order || !isBuyer(req, res, order)) throw notFound("Order");
+    const payment = order.payments[0];
+    if (payment?.gateway !== "razorpay") throw badRequest("NOT_RAZORPAY", "This order does not use Razorpay");
+    if (payment.gatewayOrderId !== b.razorpayOrderId) throw badRequest("ORDER_MISMATCH", "This payment belongs to a different order");
+    if (!verifyRazorpayCheckoutSignature(b.razorpayOrderId, b.razorpayPaymentId, b.razorpaySignature)) throw badRequest("BAD_SIGNATURE", "Payment signature could not be verified");
+    if (order.paymentStatus !== "paid") {
+      let p = await razorpayApi.payment(b.razorpayPaymentId);
+      if (p.order_id !== b.razorpayOrderId) throw badRequest("ORDER_MISMATCH", "This payment belongs to a different order");
+      // Auto-capture is requested per order; if the dashboard setting overrides it, capture now.
+      if (p.status === "authorized") p = await razorpayApi.capture(p.id, p.amount, p.currency).catch(() => p);
+      if (p.status === "captured") await paymentsService.markPaid(order.id, { via: "razorpay", gatewayPaymentId: p.id, method: p.method, raw: p, paid: razorpayPaidAmount(p) });
+      // Anything else (failed / still authorised): leave it to the webhook and the thank-you page's polling.
+    }
+    return this.status(order.id, req, res);
   },
 
   /**

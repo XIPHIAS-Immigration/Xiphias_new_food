@@ -22,6 +22,11 @@ const Env = z.object({
 
   STRIPE_SECRET_KEY: z.string().optional().default(""),
   STRIPE_WEBHOOK_SECRET: z.string().optional().default(""),
+  /** Razorpay (India). Test keys start with rzp_test_, live keys with rzp_live_. */
+  RAZORPAY_KEY_ID: z.string().optional().default(""),
+  RAZORPAY_KEY_SECRET: z.string().optional().default(""),
+  /** Secret typed into Razorpay dashboard → Webhooks when adding https://<site>/api/v1/webhooks/razorpay */
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(""),
   JIOPAY_MERCHANT_ID: z.string().optional().default(""),
   JIOPAY_API_KEY: z.string().optional().default(""),
   JIOPAY_SECRET: z.string().optional().default(""),
@@ -71,6 +76,7 @@ if (isProd && (WEAK_SECRETS.has(env.SESSION_SECRET) || env.SESSION_SECRET.length
 /** Which gateways are really configured. */
 export const gatewaysConfigured = {
   stripe: Boolean(env.STRIPE_SECRET_KEY),
+  razorpay: Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
   jiopay: Boolean(env.JIOPAY_MERCHANT_ID && env.JIOPAY_SECRET && env.JIOPAY_BASE_URL),
 };
 

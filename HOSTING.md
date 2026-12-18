@@ -71,6 +71,22 @@ instead of Pay: the order is saved, the customer is sent to WhatsApp (`WHATSAPP_
 address pre-filled, and you confirm stock, price and delivery by hand. Nothing is charged. Set `ALLOW_MOCK_PAYMENTS=false`
 at the same time so the fake payment page can never appear. Switch back to `ORDERS_MODE=pay` once Razorpay/Stripe keys are in.
 
+## 4c. Razorpay (India payments)
+
+1. Razorpay dashboard → Account & Settings → **API keys** → generate keys (Test Mode first) → put them in `.env` as
+   `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
+2. Account & Settings → **Webhooks** → add `https://www.xiphiassuperfoods.com/api/v1/webhooks/razorpay`, choose a secret,
+   tick `payment.captured`, `payment.failed`, `refund.processed` → put the secret in `.env` as `RAZORPAY_WEBHOOK_SECRET`.
+   Webhooks are per mode: add it once in Test Mode and again in Live Mode.
+3. `ORDERS_MODE=pay`, `ALLOW_MOCK_PAYMENTS=false`, then `./deploy/deploy.sh`.
+4. Test with Razorpay's test cards / UPI `success@razorpay` while the keys are `rzp_test_…`. Swap to `rzp_live_…` keys
+   (and the live-mode webhook secret) to take real money. Nothing else changes.
+
+How it works: the API creates a Razorpay order, the browser opens the Razorpay pop-up (UPI, cards, net-banking,
+wallets), and the order is marked paid only after the API has verified the signature **and** re-read the payment from
+Razorpay — or when Razorpay's signed webhook arrives, whichever is first. Amounts are checked against the order; a
+mismatch is flagged for review instead of being accepted.
+
 ## 5. Updating the site later
 
 ```bash

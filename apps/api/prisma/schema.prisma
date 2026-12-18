@@ -119,6 +119,7 @@ model Inventory {
 // ---------- Regions ----------
 enum Gateway {
   jiopay
+  razorpay
   stripe
   mock
 }

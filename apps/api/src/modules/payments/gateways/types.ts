@@ -19,7 +19,7 @@ export type CreatePaymentResult = {
 export type PaidAmount = { amount: number; currency: string };
 
 export interface PaymentGateway {
-  readonly name: "mock" | "stripe" | "jiopay";
+  readonly name: "mock" | "stripe" | "jiopay" | "razorpay";
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult>;
   /** Fallback reconciliation when no webhook arrived. Returns the gateway's view of the payment. */
   fetchStatus(gatewayOrderId: string): Promise<{ status: "paid" | "failed" | "pending"; gatewayPaymentId?: string; method?: string; paid?: PaidAmount }>;

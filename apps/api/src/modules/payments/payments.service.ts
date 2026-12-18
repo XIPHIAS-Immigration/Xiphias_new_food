@@ -7,10 +7,11 @@ import { invalidateCatalog } from "../catalog/catalog.service.js";
 import { mockGateway } from "./gateways/mock.js";
 import { stripeGateway } from "./gateways/stripe.js";
 import { jiopayGateway } from "./gateways/jiopay.js";
+import { razorpayGateway } from "./gateways/razorpay.js";
 import type { PaidAmount, PaymentGateway } from "./gateways/types.js";
 import { decidePaid, type PaidDecision } from "./payment-rules.js";
 
-export const gatewayFor = (g: Gateway): PaymentGateway => (g === "stripe" ? stripeGateway : g === "jiopay" ? jiopayGateway : mockGateway);
+export const gatewayFor = (g: Gateway): PaymentGateway => (g === "stripe" ? stripeGateway : g === "razorpay" ? razorpayGateway : g === "jiopay" ? jiopayGateway : mockGateway);
 
 export type MarkPaidInfo = {
   /** The gateway this confirmation came from. Must be the gateway the order's payment was created with. */
@@ -106,6 +107,30 @@ export const paymentsService = {
       return "failed" as const;
     });
     if (outcome === "failed") invalidateCatalog();
+    return { outcome };
+  },
+
+  /**
+   * A refund was processed at the gateway (webhook). A full refund closes the order as refunded; a partial one is only
+   * recorded on the payment — stock is never put back automatically, the team decides that by hand.
+   */
+  async markRefunded(orderId: string, info: { via: Gateway; refundId: string; amount: PaidAmount; raw?: unknown }): Promise<{ outcome: "refunded" | "partial" | "ignored" | "gateway_mismatch" | "not_found" }> {
+    const outcome = await prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, orderId);
+      if (!order) return "not_found" as const;
+      const payment = order.payments[0];
+      if (!payment || payment.gateway !== info.via) return "gateway_mismatch" as const;
+      if (payment.status !== "paid" && payment.status !== "refunded") return "ignored" as const;
+      const seen = rawObject(payment.raw);
+      const refunds = { ...(rawObject(seen.refunds)), [info.refundId]: info.amount as unknown as Prisma.InputJsonValue };
+      const refundedSoFar = Object.values(refunds).reduce<number>((sum, r) => sum + (Number((r as PaidAmount).amount) || 0), 0);
+      const full = info.amount.currency.toUpperCase() === payment.currency.toUpperCase() && refundedSoFar + 0.005 >= n(payment.amount);
+      await tx.payment.update({ where: { id: payment.id }, data: { status: full ? "refunded" : payment.status, raw: { ...seen, refunds } as Prisma.InputJsonObject } });
+      if (!full) return "partial" as const;
+      if (order.paymentStatus !== "refunded") await tx.order.update({ where: { id: orderId }, data: { paymentStatus: "refunded", status: "refunded" } });
+      return "refunded" as const;
+    });
+    if (outcome === "refunded") logger.info({ orderId }, "order refunded");
     return { outcome };
   },
 

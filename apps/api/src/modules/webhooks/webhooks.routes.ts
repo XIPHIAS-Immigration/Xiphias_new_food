@@ -6,6 +6,7 @@ import { fromMinor } from "../../shared/money.js";
 import { safeEqual } from "../../shared/secure.js";
 import { stripeClient } from "../payments/gateways/stripe.js";
 import { jiopayPaidAmount, jiopayWebhookKey, verifyJioPaySignature } from "../payments/gateways/jiopay.js";
+import { razorpayPaidAmount, verifyRazorpayWebhookSignature, type RazorpayPayment } from "../payments/gateways/razorpay.js";
 import { paymentsService } from "../payments/payments.service.js";
 
 /** Webhooks: verify signature → persist event (idempotent) → 2xx → process. Raw body parsers are mounted here, before JSON. */
@@ -60,6 +61,59 @@ webhooksRouter.post("/stripe", raw({ type: "application/json" }), async (req, re
     // Left unprocessed on purpose so Stripe's retry runs it again.
     await prisma.webhookEvent.update({ where: { id: stored.id }, data: { error: String(e).slice(0, 500) } }).catch(() => undefined);
     logger.error({ e, eventId: stored.id }, "stripe webhook processing failed");
+  }
+});
+
+type RazorpayEvent = {
+  event: string;
+  payload?: { payment?: { entity?: RazorpayPayment }; refund?: { entity?: { id: string; amount: number; currency: string; payment_id: string; status: string } } };
+  created_at?: number;
+};
+
+webhooksRouter.post("/razorpay", raw({ type: "*/*" }), async (req, res) => {
+  // Unconfigured → 503, never "verify with an empty secret".
+  if (!gatewaysConfigured.razorpay || !env.RAZORPAY_WEBHOOK_SECRET) { res.status(503).json(err("RAZORPAY_NOT_CONFIGURED", "Razorpay webhooks are not configured")); return; }
+  const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
+  const sig = req.headers["x-razorpay-signature"];
+  if (!verifyRazorpayWebhookSignature(rawBody, Array.isArray(sig) ? sig[0] : sig)) { res.status(400).json(err("BAD_SIGNATURE", "Signature verification failed")); return; }
+  let event: RazorpayEvent;
+  try {
+    const parsed: unknown = JSON.parse(rawBody.toString("utf8") || "{}");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || typeof (parsed as RazorpayEvent).event !== "string") throw new Error("not an event");
+    event = parsed as RazorpayEvent;
+  } catch {
+    res.status(400).json(err("BAD_PAYLOAD", "Unreadable payload"));
+    return;
+  }
+  const payment = event.payload?.payment?.entity;
+  const refund = event.payload?.refund?.entity;
+  const hdrId = req.headers["x-razorpay-event-id"];
+  const eventId = (Array.isArray(hdrId) ? hdrId[0] : hdrId) || `${refund?.id ?? payment?.id ?? Date.now()}:${event.event}`;
+  const stored = await prisma.webhookEvent.upsert({ where: { gateway_eventId: { gateway: "razorpay", eventId } }, update: {}, create: { gateway: "razorpay", eventId, type: event.event, payload: event as object } });
+  res.json({ received: true });
+  if (stored.processedAt) return;
+  try {
+    // The Razorpay order id we stored at checkout is the only link to our order — never the notes, which the browser could not forge but we still don't trust.
+    const razorpayOrderId = payment?.order_id ?? null;
+    const row = razorpayOrderId ? await prisma.payment.findFirst({ where: { gateway: "razorpay", gatewayOrderId: razorpayOrderId }, select: { orderId: true } }) : null;
+    if (!row) { await finish(stored.id, "not_found"); return; }
+    if (event.event === "payment.captured" && payment) {
+      // markPaid re-checks the amount/currency against the order under a row lock.
+      const r = await paymentsService.markPaid(row.orderId, { via: "razorpay", gatewayPaymentId: payment.id, method: payment.method, raw: payment, paid: razorpayPaidAmount(payment) });
+      await finish(stored.id, refusal(r.outcome));
+    } else if (event.event === "payment.failed") {
+      // One failed attempt is not the end: the shopper can retry inside the same Razorpay order. Unpaid orders expire on their own (expireUnpaid).
+      await finish(stored.id);
+    } else if (event.event === "refund.processed" && refund) {
+      const r = await paymentsService.markRefunded(row.orderId, { via: "razorpay", refundId: refund.id, amount: { amount: fromMinor(refund.amount, refund.currency), currency: refund.currency.toUpperCase() }, raw: refund });
+      await finish(stored.id, ["gateway_mismatch", "not_found"].includes(r.outcome) ? r.outcome : undefined);
+    } else {
+      await finish(stored.id);
+    }
+  } catch (e) {
+    // Left unprocessed on purpose so Razorpay's retry runs it again.
+    await prisma.webhookEvent.update({ where: { id: stored.id }, data: { error: String(e).slice(0, 500) } }).catch(() => undefined);
+    logger.error({ e, eventId: stored.id }, "razorpay webhook processing failed");
   }
 });
 

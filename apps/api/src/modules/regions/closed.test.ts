@@ -43,12 +43,14 @@ test("message is plain English", () => {
 });
 
 test("gateway: dev falls back to mock, production never does without the flag", () => {
-  const none = { stripe: false, jiopay: false };
+  const none = { stripe: false, jiopay: false, razorpay: false };
   assert.deepEqual(resolveGateway("stripe", none, true), { gateway: "mock", paymentsConfigured: true });
   assert.deepEqual(resolveGateway("jiopay", none, true), { gateway: "mock", paymentsConfigured: true });
   assert.deepEqual(resolveGateway("stripe", none, false), { gateway: "stripe", paymentsConfigured: false });
   assert.deepEqual(resolveGateway("jiopay", none, false), { gateway: "jiopay", paymentsConfigured: false });
   assert.deepEqual(resolveGateway("mock", none, false), { gateway: "mock", paymentsConfigured: false });
-  assert.deepEqual(resolveGateway("stripe", { stripe: true, jiopay: false }, false), { gateway: "stripe", paymentsConfigured: true });
-  assert.deepEqual(resolveGateway("jiopay", { stripe: true, jiopay: false }, false), { gateway: "jiopay", paymentsConfigured: false });
+  assert.deepEqual(resolveGateway("razorpay", none, false), { gateway: "razorpay", paymentsConfigured: false });
+  assert.deepEqual(resolveGateway("razorpay", { ...none, razorpay: true }, false), { gateway: "razorpay", paymentsConfigured: true });
+  assert.deepEqual(resolveGateway("stripe", { stripe: true, jiopay: false, razorpay: false }, false), { gateway: "stripe", paymentsConfigured: true });
+  assert.deepEqual(resolveGateway("jiopay", { stripe: true, jiopay: false, razorpay: false }, false), { gateway: "jiopay", paymentsConfigured: false });
 });
