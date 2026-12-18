@@ -17,7 +17,7 @@ import { breadcrumbLd, faqLd } from "@/components/seo/schemas";
 
 export const metadata: Metadata = {
   title: brandTitle("Our Story: Single-Origin Superfoods from India"),
-  description: "Xiphias Superfoods buys teas, heirloom grains, spices, honey and ghee directly from India's small farms, tests every lot and ships worldwide from Bengaluru.",
+  description: "XIPHIAS Superfoods buys teas, heirloom grains, spices, honey and ghee directly from India's small farms, tests every lot and ships worldwide from Bengaluru.",
   alternates: { canonical: "/about" },
 };
 
@@ -29,7 +29,7 @@ const VALUES = [
 ];
 const SECTORS = ["Horticulture", "Floriculture", "E-Dairy", "Food Processing", "Farming", "Fishery", "Real Estate", "Warehouse Solutions"];
 const FAQS = [
-  { q: "Who is behind Xiphias Superfoods?", a: "Xiphias Superfoods is a fully-owned subsidiary of XIPHIAS Projects Pvt. Ltd., headquartered in Bengaluru (Bangalore), India. The group also works in horticulture, food processing, dairy and warehousing." },
+  { q: "Who is behind XIPHIAS Superfoods?", a: "XIPHIAS Superfoods is a fully-owned subsidiary of XIPHIAS Projects Pvt. Ltd., headquartered in Bengaluru (Bangalore), India. The group also works in horticulture, food processing, dairy and warehousing." },
   { q: "Where do your foods come from?", a: "Each product comes from a named growing region: black and Joha rice from northeast India, green and masala tea from Assam, makhana from Bihar, ghee from Gir cows in Gujarat, pepper and ginger from Kerala's Malabar coast, and Silver Needle white tea from Fujian, its traditional home. The origin is printed on every product page." },
   { q: "How do you check quality?", a: "We buy directly from growers, and test every lot. If you would like the lab report or FSSAI licence for your order, contact us with your order number." },
   { q: "Do you ship outside India?", a: "Yes. Orders ship from Bengaluru by DHL Express to the USA and many other countries. Prices, shipping and delivery times for your country are shown at checkout." },
@@ -44,7 +44,7 @@ export default async function AboutPage() {
       <JsonLd data={faqLd(FAQS)} />
       <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Our story" }]} />
       <div className="wrap">
-        <PageHero kick="Our story" title="Super food for a super life, from the farms that grow it." image="/img/about_1.webp" alt="Rows of crops on an Indian farm at sunrise" text="Xiphias Superfoods brings rare and traditional foods to kitchens around the world: heirloom black rice, makhana, Gir cow ghee, raw honey and Malabar spices from India, plus fine teas like Silver Needle, bought directly from the people who grow them.">
+        <PageHero kick="Our story" title="Super food for a super life, from the farms that grow it." image="/img/about_1.webp" alt="Rows of crops on an Indian farm at sunrise" text="XIPHIAS Superfoods brings rare and traditional foods to kitchens around the world: heirloom black rice, makhana, Gir cow ghee, raw honey and Malabar spices from India, plus fine teas like Silver Needle, bought directly from the people who grow them.">
           <ButtonLink href="/shop" variant="dark">Shop the collection</ButtonLink>
           <ButtonLink href="/b2b">Wholesale enquiries</ButtonLink>
         </PageHero>
@@ -85,10 +85,10 @@ export default async function AboutPage() {
         </div>
       </Section>
       <Section tight>
-        <SectionHead kick="XIPHIAS Projects Pvt. Ltd." title="Part of a larger group" text="Xiphias Superfoods draws on the group's experience across these sectors." />
+        <SectionHead kick="XIPHIAS Projects Pvt. Ltd." title="Part of a larger group" text="XIPHIAS Superfoods draws on the group's experience across these sectors." />
         <Reveal className="flex flex-wrap gap-2.5">{SECTORS.map((s) => <span key={s} className="rounded-full border border-line bg-paper px-4.5 py-2.5 text-[14.5px] font-medium text-royal-deep">{s}</span>)}</Reveal>
       </Section>
-      <Section><SectionHead kick="Questions" title="About Xiphias Superfoods" center /><Faq items={FAQS} /></Section>
+      <Section><SectionHead kick="Questions" title="About XIPHIAS Superfoods" center /><Faq items={FAQS} /></Section>
       {best.items.length > 0 && <Section tight><SectionHead kick="Bestsellers" title="Where most people start" more={{ href: "/shop", label: "Shop all" }} /><ProductGrid items={best.items} /></Section>}
       <NewsletterBox source="about" />
       <QuickView />

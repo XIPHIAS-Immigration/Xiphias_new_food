@@ -19,5 +19,5 @@ export function FooterBlurb() {
 
 export function FooterBadges() {
   const market = isMarketPath(usePathname());
-  return <span>{market ? "Secure checkout with Stripe" : "FSSAI · ISO · Lab-tested every lot · Secure checkout with Razorpay & Stripe"}</span>;
+  return <span>{market ? "Secure checkout with Razorpay" : "FSSAI · ISO · Lab-tested every lot · Secure checkout with Razorpay"}</span>;
 }

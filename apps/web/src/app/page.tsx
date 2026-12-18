@@ -16,7 +16,7 @@ import { QuickView } from "@/components/shop/quick-view";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: { absolute: "Xiphias Superfoods: Single-Origin Indian Teas & Superfoods" }, alternates: { canonical: "/" } };
+export const metadata: Metadata = { title: { absolute: "XIPHIAS Superfoods: Single-Origin Indian Teas & Superfoods" }, alternates: { canonical: "/" } };
 
 // Testimonials are unverified, so they stay off until the owner confirms them and sets this flag.
 const SHOW_TESTIMONIALS = process.env.NEXT_PUBLIC_SHOW_TESTIMONIALS === "true";

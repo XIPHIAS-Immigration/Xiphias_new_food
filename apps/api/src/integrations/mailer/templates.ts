@@ -10,7 +10,7 @@ import { esc, escMultiline, subjectText } from "./escape.js";
  */
 const shell = (title: string, body: string) => `<!doctype html><html><body style="margin:0;background:#f6f6f4;font-family:Arial,Helvetica,sans-serif;color:#1d1d1d">
 <div style="max-width:600px;margin:0 auto;padding:32px 20px">
-  <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#4a6b1f;font-weight:700">Xiphias Superfoods</div>
+  <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#4a6b1f;font-weight:700">XIPHIAS Superfoods</div>
   <h1 style="font-size:26px;margin:12px 0 20px">${title}</h1>
   <div style="background:#fff;border-radius:16px;padding:24px;font-size:15px;line-height:1.6">${body}</div>
   <p style="font-size:12px;color:#777;margin-top:24px">XIPHIAS SuperFoods · 1st Floor, JK Nirmala Arcade, Plot 780, 80 Feet Rd, Koramangala, Bengaluru 560034 · info@xiphias.in</p>
@@ -73,10 +73,10 @@ export const templates = {
    */
   leadAck: (l: Lead) => ({
     subject: subjectText(`We received your message (${l.reference})`),
-    html: shell("Thanks for getting in touch", `<p>Your ${l.source === "b2b_quote" ? "quote request" : "message"} has reached our team in Bengaluru. Reference <b>${esc(l.reference)}</b>. We reply within one business day.</p><p style="color:#777;font-size:13px">If you didn't contact Xiphias Superfoods, you can ignore this email.</p>`),
+    html: shell("Thanks for getting in touch", `<p>Your ${l.source === "b2b_quote" ? "quote request" : "message"} has reached our team in Bengaluru. Reference <b>${esc(l.reference)}</b>. We reply within one business day.</p><p style="color:#777;font-size:13px">If you didn't contact XIPHIAS Superfoods, you can ignore this email.</p>`),
   }),
   newsletterConfirm: (s: NewsletterSubscriber) => ({
     subject: "Confirm your subscription",
-    html: shell("One more step", `<p>Please confirm you'd like wellness tips, recipes and subscriber-only offers from Xiphias Superfoods.</p><p><a href="${esc(env.PUBLIC_API_URL)}/api/v1/newsletter/confirm/${encodeURIComponent(s.token)}" style="background:#1d1d1d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">Confirm subscription</a></p><p style="color:#777;font-size:13px">If you didn't request this, ignore this email.</p>`),
+    html: shell("One more step", `<p>Please confirm you'd like wellness tips, recipes and subscriber-only offers from XIPHIAS Superfoods.</p><p><a href="${esc(env.PUBLIC_API_URL)}/api/v1/newsletter/confirm/${encodeURIComponent(s.token)}" style="background:#1d1d1d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">Confirm subscription</a></p><p style="color:#777;font-size:13px">If you didn't request this, ignore this email.</p>`),
   }),
 };

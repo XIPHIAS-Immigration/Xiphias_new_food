@@ -1,12 +1,12 @@
 // Region → countries mapping (ISO-3166 alpha-2). Every country we ship to belongs to exactly one region.
 export const REGIONS = [
   { code: "IN", name: "India", currency: "INR", gateway: "razorpay", taxMode: "inclusive", freeShippingAbove: 750, defaultCountry: "IN", priceList: "IN-INR" },
-  { code: "EU", name: "Europe", currency: "EUR", gateway: "stripe", taxMode: "dap", freeShippingAbove: 120, defaultCountry: "DE", priceList: "EU-EUR" },
-  { code: "UK", name: "United Kingdom", currency: "GBP", gateway: "stripe", taxMode: "dap", freeShippingAbove: 100, defaultCountry: "GB", priceList: "UK-GBP" },
-  { code: "US", name: "United States", currency: "USD", gateway: "stripe", taxMode: "exclusive", freeShippingAbove: 120, defaultCountry: "US", priceList: "US-USD" },
-  { code: "CA", name: "Canada", currency: "CAD", gateway: "stripe", taxMode: "dap", freeShippingAbove: 160, defaultCountry: "CA", priceList: "CA-CAD" },
-  { code: "ME", name: "Middle East", currency: "AED", gateway: "stripe", taxMode: "dap", freeShippingAbove: 450, defaultCountry: "AE", priceList: "ME-AED" },
-  { code: "ROW", name: "Rest of world", currency: "USD", gateway: "stripe", taxMode: "dap", freeShippingAbove: 150, defaultCountry: "AU", priceList: "ROW-USD" },
+  { code: "EU", name: "Europe", currency: "EUR", gateway: "razorpay", taxMode: "dap", freeShippingAbove: 120, defaultCountry: "DE", priceList: "EU-EUR" },
+  { code: "UK", name: "United Kingdom", currency: "GBP", gateway: "razorpay", taxMode: "dap", freeShippingAbove: 100, defaultCountry: "GB", priceList: "UK-GBP" },
+  { code: "US", name: "United States", currency: "USD", gateway: "razorpay", taxMode: "exclusive", freeShippingAbove: 120, defaultCountry: "US", priceList: "US-USD" },
+  { code: "CA", name: "Canada", currency: "CAD", gateway: "razorpay", taxMode: "dap", freeShippingAbove: 160, defaultCountry: "CA", priceList: "CA-CAD" },
+  { code: "ME", name: "Middle East", currency: "AED", gateway: "razorpay", taxMode: "dap", freeShippingAbove: 450, defaultCountry: "AE", priceList: "ME-AED" },
+  { code: "ROW", name: "Rest of world", currency: "USD", gateway: "razorpay", taxMode: "dap", freeShippingAbove: 150, defaultCountry: "AU", priceList: "ROW-USD" },
 ] as const;
 
 export const COUNTRIES: Record<string, [string, string]> = {

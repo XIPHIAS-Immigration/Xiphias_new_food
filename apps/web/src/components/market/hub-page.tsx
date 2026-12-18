@@ -18,7 +18,7 @@ export function HubPage({ market, h1, text, cards }: { market: MarketCode; h1: s
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: m.country, path: `/${market}` }])} />
-      <JsonLd data={itemListLd(`Xiphias Superfoods guides for ${m.country}`, TOPICS.map((t) => ({ name: t.label, path: `/${market}/${t.slug}` })))} />
+      <JsonLd data={itemListLd(`XIPHIAS Superfoods guides for ${m.country}`, TOPICS.map((t) => ({ name: t.label, path: `/${market}/${t.slug}` })))} />
       <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: m.country }]} title={h1} text={text}>
         {m.selling ? <RegionNotice want={m.region} className="mt-5 max-w-[860px]" /> : <Notice tone="warn" className="mt-5 max-w-[860px]">{CA_NOTICE} Leave your email below and we will tell you when that changes.</Notice>}
       </PageHeader>

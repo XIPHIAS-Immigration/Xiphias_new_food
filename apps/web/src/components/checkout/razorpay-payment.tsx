@@ -66,7 +66,7 @@ export function RazorpayPayment({ checkout, orderId, onPaid }: { checkout: Razor
       key: checkout.keyId,
       amount: checkout.amountMinor,
       currency: checkout.currency,
-      name: "Xiphias Superfoods",
+      name: "XIPHIAS Superfoods",
       description: "Order payment",
       image: `${window.location.origin}/img/logo.webp`,
       order_id: checkout.orderId,

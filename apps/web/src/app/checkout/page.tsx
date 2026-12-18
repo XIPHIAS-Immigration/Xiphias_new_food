@@ -84,7 +84,7 @@ export default function CheckoutPage() {
             <>
               <h2 className="mb-1 text-[24px]">{enquiry ? "Confirm your order request" : "Payment"}</h2>
               {enquiry && <p className="mb-5 text-[14.5px] text-foreground/85">No payment now. Send us the request and we confirm availability, the final price and delivery time with you on WhatsApp or by phone within one working day. You pay only once it is confirmed.</p>}
-              {!enquiry && <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "razorpay" ? "UPI, cards, net-banking and wallets via Razorpay" : region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>}
+              {!enquiry && <p className="mb-5 flex items-center gap-2 text-[14px] text-muted"><Lock className="h-4 w-4" /> {region.gateway === "razorpay" ? (region.currency === "INR" ? "UPI, cards, net-banking and wallets via Razorpay" : "Visa, Mastercard and Amex via Razorpay, charged in " + region.currency) : region.gateway === "jiopay" ? "UPI, cards, net-banking and wallets via JioPay" : region.gateway === "stripe" ? "Cards, Apple Pay, Google Pay and local methods via Stripe" : "Test mode — the built-in mock gateway (no real keys configured)"}</p>}
               {create.data?.razorpay ? (
                 <RazorpayPayment checkout={create.data.razorpay} orderId={create.data.orderId} onPaid={() => { window.location.href = `/checkout/thank-you/${create.data!.orderId}`; }} />
               ) : create.data?.clientSecret ? (

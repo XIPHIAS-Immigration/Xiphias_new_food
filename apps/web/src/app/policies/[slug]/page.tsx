@@ -14,7 +14,7 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await load((await params).slug);
   if (!p) return { title: "Not found" };
-  return { title: brandTitle(p.seoTitle ?? p.title), description: p.seoDescription ?? `${p.title} for orders placed with Xiphias Superfoods — what applies in India and for international deliveries.`, alternates: { canonical: `/policies/${p.slug}` } };
+  return { title: brandTitle(p.seoTitle ?? p.title), description: p.seoDescription ?? `${p.title} for orders placed with XIPHIAS Superfoods — what applies in India and for international deliveries.`, alternates: { canonical: `/policies/${p.slug}` } };
 }
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = await load((await params).slug);

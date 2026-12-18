@@ -16,7 +16,7 @@ export const stripeGateway: PaymentGateway = {
       automatic_payment_methods: { enabled: true },
       receipt_email: input.email,
       metadata: { orderId: input.orderId, orderNumber: input.orderNumber },
-      description: `Xiphias Superfoods order ${input.orderNumber}`,
+      description: `XIPHIAS Superfoods order ${input.orderNumber}`,
     });
     return { gatewayOrderId: pi.id, redirectUrl: null, clientSecret: pi.client_secret };
   },

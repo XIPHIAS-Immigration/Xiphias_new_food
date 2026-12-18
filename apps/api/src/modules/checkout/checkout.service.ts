@@ -32,7 +32,7 @@ export function whatsappUrlFor(o: OrderForMessage): string {
   const items = o.lines.map((l) => `${l.qty} x ${l.productName} (${l.variantTitle})`).join("\n");
   const total = format(Number(o.grandTotal), o.currency);
   const text = [
-    `Hi Xiphias Superfoods, I'd like to order. Request ${o.number}:`,
+    `Hi XIPHIAS Superfoods, I'd like to order. Request ${o.number}:`,
     items,
     `Total ${total} including delivery, to be confirmed.`,
     `Deliver to: ${[a.firstName, a.lastName].filter(Boolean).join(" ")}, ${[a.city, a.postalCode, a.countryCode].filter(Boolean).join(" ")}.`,

@@ -44,7 +44,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "Xiphias Superfoods: Single-Origin Indian Teas & Superfoods", template: "%s | Xiphias Superfoods" },
+  title: { default: "XIPHIAS Superfoods: Single-Origin Indian Teas & Superfoods", template: "%s | XIPHIAS Superfoods" },
   description: SITE.description,
   openGraph: { type: "website", siteName: SITE.name, images: ["/img/banner_offer.webp"] },
   robots: { index: true, follow: true },

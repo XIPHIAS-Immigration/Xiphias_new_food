@@ -27,7 +27,7 @@ export function Footer() {
       <div className="wrap py-14 sm:py-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr_1.3fr]">
           <div className="col-span-2 md:col-span-1">
-            <span className="inline-block rounded-2xl bg-paper p-2"><Image src="/img/logo_big.webp" alt="Xiphias Superfoods" width={112} height={98} className="h-16 w-auto" /></span>
+            <span className="inline-block rounded-2xl bg-paper p-2"><Image src="/img/logo_big.webp" alt="XIPHIAS Superfoods" width={112} height={98} className="h-16 w-auto" /></span>
             <FooterBlurb />
             <ul className="mt-5 flex gap-2" aria-label="Follow us">
               {SITE.social.map((x) => { const I = ICONS[x.label as keyof typeof ICONS]; return (

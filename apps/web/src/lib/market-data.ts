@@ -42,15 +42,15 @@ export function topicMetadata(market: MarketCode, topic: Topic): Metadata {
 
 export const HUB_META: Record<MarketCode, { title: string; description: string; h1: string; text: string }> = {
   us: {
-    title: "Xiphias Superfoods USA: Tea, Rice, Makhana & Spices",
+    title: "XIPHIAS Superfoods USA: Tea, Rice, Makhana & Spices",
     description: "Shop silver needle white tea, black rice, makhana, Gir cow ghee, masala chai and Malabar pepper in US dollars. Shipped from Bengaluru, India.",
-    h1: "Xiphias Superfoods for the United States",
+    h1: "XIPHIAS Superfoods for the United States",
     text: "Seven pantry staples from our range, each with a plain-English guide, US measurements and the live price in US dollars.",
   },
   ca: {
-    title: "Xiphias Superfoods Canada: Tea, Rice, Makhana & Spices",
+    title: "XIPHIAS Superfoods Canada: Tea, Rice, Makhana & Spices",
     description: "Silver needle white tea, black rice, makhana, Gir cow ghee and masala chai. We do not deliver to Canada yet: leave your email and we will tell you when.",
-    h1: "Xiphias Superfoods for Canada",
+    h1: "XIPHIAS Superfoods for Canada",
     text: "Seven pantry staples from our range, each with a plain-English guide. Ordering from Canada is not open yet.",
   },
 };

@@ -73,7 +73,7 @@ export default function CartPage() {
               {closed && region
                 ? <CheckoutClosedNotice place={region.name} canada={isCanada([region.code, ...region.countries])} className="mt-5" />
                 : <ButtonLink href="/checkout" variant="dark" size="lg" className="mt-5 w-full">Proceed to checkout</ButtonLink>}
-              <p className="mt-3 text-center text-[12px] text-muted">Secure checkout · Razorpay (India) · Stripe (worldwide)</p>
+              <p className="mt-3 text-center text-[12px] text-muted">Secure checkout · Razorpay · UPI, cards & international cards</p>
             </aside>
           </div>
         )}

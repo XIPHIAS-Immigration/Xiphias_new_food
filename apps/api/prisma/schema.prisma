@@ -1,4 +1,4 @@
-// Xiphias Superfoods — data model (drop 1: catalogue, regions, cart, checkout, content, leads, outbox)
+// XIPHIAS Superfoods — data model (drop 1: catalogue, regions, cart, checkout, content, leads, outbox)
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["queryCompiler", "driverAdapters"]
@@ -384,7 +384,7 @@ model BlogPost {
   excerpt        String
   bodyHtml       String
   coverImage     String
-  authorName     String    @default("Xiphias Superfoods")
+  authorName     String    @default("XIPHIAS Superfoods")
   category       String
   tags           String[]  @default([])
   wordCount      Int       @default(0)

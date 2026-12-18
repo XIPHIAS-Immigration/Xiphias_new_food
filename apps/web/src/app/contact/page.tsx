@@ -5,7 +5,7 @@ import { ContactForm } from "@/components/forms/contact-form";
 import { Reveal } from "@/components/motion/reveal";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact Us", description: "Contact the Xiphias Superfoods team in Koramangala, Bengaluru, about orders, products, shipping, wholesale or export. We reply within one business day.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact Us", description: "Contact the XIPHIAS Superfoods team in Koramangala, Bengaluru, about orders, products, shipping, wholesale or export. We reply within one business day.", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   return (

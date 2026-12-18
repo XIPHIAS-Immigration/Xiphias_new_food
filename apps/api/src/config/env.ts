@@ -58,7 +58,7 @@ const Env = z.object({
   SMTP_PORT: z.coerce.number().optional().default(1025),
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
-  SMTP_FROM: z.string().optional().default("Xiphias Superfoods <hello@xiphiassuperfoods.com>"),
+  SMTP_FROM: z.string().optional().default("XIPHIAS Superfoods <hello@xiphiassuperfoods.com>"),
   ADMIN_NOTIFY_EMAIL: z.string().optional().default("info@xiphias.in"),
   LOG_LEVEL: z.string().optional().default("info"),
 });

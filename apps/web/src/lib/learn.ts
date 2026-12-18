@@ -6,7 +6,7 @@
  */
 export type Guide = {
   slug: string;
-  /** <title> (layout adds " | Xiphias Superfoods" when it fits) */
+  /** <title> (layout adds " | XIPHIAS Superfoods" when it fits) */
   title: string;
   description: string;
   h1: string;

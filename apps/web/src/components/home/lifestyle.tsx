@@ -6,7 +6,7 @@ const ITEMS = [
   { bg: "bg-sage", Icon: Truck, t: "Free shipping", d: "On orders over ₹750 in India" },
   { bg: "bg-beige", Icon: RotateCcw, t: "30-day returns", d: "On unopened packs" },
   { bg: "bg-teal", Icon: Gift, t: "Offer & gift", d: "A free sample on orders over ₹1,500" },
-  { bg: "bg-rose", Icon: ShieldCheck, t: "Secure checkout", d: "Razorpay in India · Stripe worldwide" },
+  { bg: "bg-rose", Icon: ShieldCheck, t: "Secure checkout", d: "Razorpay · UPI, cards & international cards" },
   { bg: "bg-sky", Icon: Leaf, t: "100% natural", d: "Plant-based and chemical-free" },
 ];
 

@@ -102,7 +102,7 @@ async function main() {
         categoryId: catIds.get(p.cat)!, originDistrict: p.origin, hsCode: HS[p.cat] ?? null, shelfLifeDays: p.cat === "Honey & Ghee" ? 365 : 270,
         tags: [p.cat.toLowerCase(), ...p.diet], diet: p.diet, badge, isBestseller: p.tag === "Bestseller" || ["rice", "white", "makhana", "masala"].includes(p.k),
         isNew: ["korai", "gingerpowder"].includes(p.k), sortOrder: i,
-        seoTitle: `${p.name} | Buy Online | Xiphias Superfoods`, seoDescription: p.blurb.slice(0, 155),
+        seoTitle: `${p.name} | Buy Online | XIPHIAS Superfoods`, seoDescription: p.blurb.slice(0, 155),
         ...copyFields,
         images: { create: [{ url: `/img/${p.k}.webp`, alt: copy?.name ?? p.name, sortOrder: 0 }, ...(p.alt ? [{ url: `/img/${p.alt}.webp`, alt: `${copy?.name ?? p.name} – detail`, sortOrder: 1 }] : [])] },
       },

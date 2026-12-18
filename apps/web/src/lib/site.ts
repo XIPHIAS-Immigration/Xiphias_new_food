@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Xiphias Superfoods",
+  name: "XIPHIAS Superfoods",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description: "Rare single-origin superfoods: black rice, makhana, Gir cow ghee, raw honey, Malabar spices and Silver Needle white tea. Lab-tested, shipped from India.",
   address: "1st Floor, JK Nirmala Arcade, Plot 780, 80 Feet Rd, 4th Block, Koramangala, Bengaluru 560034",
