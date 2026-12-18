@@ -11,6 +11,30 @@ x-app: &app
     options: { max-size: "10m", max-file: "3" }
 
 services:
+  # Postgres on this same server (free). Used when DATABASE_URL in .env points at "db" — deploy.sh starts it then.
+  # Data lives in the "pgdata" volume; deploy/backup.sh copies it nightly. Not reachable from outside the server.
+  db:
+    image: postgres:16-alpine
+    profiles: ["localdb"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: xsf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: xsf
+      TZ: UTC
+      PGTZ: UTC
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=60"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xsf -d xsf"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
   web:
     <<: *app
     build:
@@ -74,3 +98,4 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+  pgdata:

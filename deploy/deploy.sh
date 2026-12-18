@@ -5,9 +5,21 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f .env ] || { echo "Missing .env — run deploy/setup-server.sh first."; exit 1; }
-grep -q '^DATABASE_URL=..*' .env || { echo "DATABASE_URL is empty in .env — paste the Neon connection string first."; exit 1; }
+grep -q '^DATABASE_URL=..*' .env || { echo "DATABASE_URL is empty in .env — see deploy/production.env.example (Database section)."; exit 1; }
 
 DC="docker compose -f docker-compose.prod.yml"
+
+# Database on this server (DATABASE_URL points at host "db"): start it first and wait until it answers.
+if grep -q '^DATABASE_URL=.*@db:' .env; then
+  grep -q '^POSTGRES_PASSWORD=..*' .env || { echo "POSTGRES_PASSWORD is empty in .env — it must match the password inside DATABASE_URL."; exit 1; }
+  DC="$DC --profile localdb"
+  echo "==> Starting the database"
+  $DC up -d db
+  for i in $(seq 1 30); do
+    $DC exec -T db pg_isready -U xsf -d xsf >/dev/null 2>&1 && break
+    sleep 2
+  done
+fi
 
 echo "==> Building (10-20 minutes the first time on a small server)"
 $DC build web

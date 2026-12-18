@@ -54,6 +54,16 @@ The first build takes 10–20 minutes on the small server. Then open the printed
 - Place a test order: with `ALLOW_MOCK_PAYMENTS=true` (the default in `.env`) checkout shows a fake payment page — no money moves.
 - `docker compose -f docker-compose.prod.yml ps` shows `web`, `api`, `worker`, `caddy` as running.
 
+## 4a. Database on the server instead of Neon (Dec 2026)
+
+Neon's free plan stops the database after 100 compute-hours a month; a shop that is always on uses that up in about
+two weeks, and then every page fails with "Can't reach database server". So the live store runs Postgres on the same
+Lightsail server (Option A in `deploy/production.env.example`). Set `POSTGRES_PASSWORD` and the matching
+`DATABASE_URL=postgresql://xsf:<password>@db:5432/xsf?schema=public` in `.env`, then `./deploy/deploy.sh --first-time`
+(the `--first-time` reloads products, prices, blog posts and pages into the new database). Nightly copies:
+`./deploy/backup.sh` (see the crontab line at the top of that file). Moving to a managed database later is a
+`DATABASE_URL` change plus a restore of the latest backup.
+
 ## 4b. Taking orders without a payment gateway (enquiry mode)
 
 While no payment gateway is connected, set `ORDERS_MODE=enquiry` in `.env`. Checkout then ends with **Request order**
